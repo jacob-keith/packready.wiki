@@ -1,0 +1,99 @@
+# UX Flow
+
+[Home](Home) · [Architecture](Architecture) · [Database Schema](Database-Schema)
+
+## Navigation map
+
+Stow's primary bottom navigation exposes Home, Create, Reminders, Calendar, AI and Connections. Home also exposes Activities, History and Templates, and provides access to profile/settings. The following is a conceptual screen map derived from the inspected route registry and app screenshots, not a pixel-level reproduction of every transition.
+
+```mermaid
+flowchart TD
+    START[Launch] --> AUTH{Authenticated?}
+    AUTH -->|No| LOGIN[Login / Sign up]
+    LOGIN --> SETUP[Profile setup for new users]
+    SETUP --> HOME[Home dashboard]
+    AUTH -->|Yes| HOME
+    HOME --> CREATE[Create activity / packing list]
+    CREATE --> EDIT[Activity or template editor]
+    EDIT --> CHECK[Checklist / packing list]
+    HOME --> ACTIVITIES[Activities and templates]
+    ACTIVITIES --> EDIT
+    HOME --> HISTORY[History]
+    HISTORY --> CHECK
+    HOME --> REMINDERS[Reminders]
+    HOME --> CAL[Calendar]
+    HOME --> AI[Stow AI]
+    AI --> CONFIRM[AI confirmation / review]
+    CONFIRM --> CHECK
+    HOME --> CONNECT[Connections]
+    HOME --> SETTINGS[Profile and settings]
+    SETTINGS --> PLANS[Demo subscription plans]
+    SETTINGS --> HELP[Help Center]
+    HELP --> GUIDES[Getting started / packing lists / smart features / history]
+```
+
+Most application routes explicitly require authentication in `lib/flutter_flow/nav/nav.dart`. Login, sign-up, test page and help routes in the inspected registry do not declare that requirement. Do not infer backend access from route visibility; Firestore and callable functions enforce their own authorization.
+
+## Principal screens
+
+| Screen / group | User goal | Flutter widget |
+|---|---|---|
+| Login and signup | Authenticate or create an account | `LoginWidget`, `SignupWidget` |
+| Profile setup | Establish user details and preferences | `ProfileSetupInfoWidget` |
+| Home | Review timeline, weather and packing status | `MainscreenWidget` |
+| Activities and templates | Browse or manage reusable content | `ActivitiesWidget`, `MyActivitiesWidget`, `TemplatesWidget` |
+| Editing | Create or customize items and schedules | `ActivityEditorWidget`, `TemplateEditorWidget` |
+| Packing | Check off items and review a saved list | `PackingListWidget`, `ChecklistRunWidget` |
+| History | Browse saved trips, filter by activity and view totals | `HistoryPageWidget` |
+| Calendar | View activities and connected calendar information | `CalendarWidget` |
+| Reminders | Manage alerts and suggested reminders | `RemindersPageWidget` |
+| AI workspace | Submit natural-language planning requests | `PackReadyAiWidget`, `PackReadyAiConfirmationWidget` |
+| Connections | Manage connection tags, requests and shared content | `ConnectionsWidget` |
+| Profile and settings | Update profile, preferences and demo plan | `ProfileWidget`, `EditpageWidget`, `SettingsWidget`, `SubscriptionPlansWidget` |
+| Help | Browse topics and FAQs | `HelpPageWidget` and four topic-specific help widgets |
+
+## Golden path: manual packing
+
+1. Authenticate and complete profile setup if required.
+2. Open Create or choose a reusable activity template.
+3. Set the activity/trip name, date and relevant details; add or adjust items.
+4. Save the packing list. The list is associated with the signed-in user.
+5. Open the list from Home, activities or History and check off individual items.
+6. Verify the packing status updates and remains correct after navigating away and reopening.
+
+Acceptance evidence should include the saved list, item state and history entry, rather than merely reaching a screen.
+
+## Golden path: AI-assisted planning
+
+1. Sign in, activate the appropriate demo Premium plan and enable AI Suggestions in Settings.
+2. Open the AI workspace and submit a specific prompt, such as a request to prepare for a camping trip.
+3. Review the generated plan or checklist draft and any relevant schedule information.
+4. Apply or save the desired changes using the UI.
+5. Verify that the expected list or template exists and contains the reviewed items.
+
+The AI flow depends on callable deployment, provider availability and entitlement state. Manual packing remains an alternative. Do not treat generated content as automatically correct.
+
+## Supporting user journeys
+
+| Journey | Expected workflow |
+|---|---|
+| Schedule an activity | Open Calendar or Create, select date/time, save the activity, verify the timeline |
+| Set a reminder | Open Reminders, choose New or a suggested activity, configure timing and verify the alert record |
+| Review history | Open History, select a category or saved trip, inspect packed state and totals |
+| Manage settings | Open Settings, adjust weather or AI preferences, leave and reopen to verify persistence |
+| Share supported content | Open Connections, choose a supported connection and content, complete sharing and verify recipient access |
+| Find help | Open Settings → Help Center, select a topic or expand an FAQ |
+
+## Screen references
+
+| Home | Calendar | Help Center |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/home.jpg" width="210" alt="Home"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/calendar.jpg" width="210" alt="Calendar"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/help-center.jpg" width="210" alt="Help Center"> |
+
+These are captured application screens, not verified original Figma wireframes. Link the team's original Figma design artifact here when its URL is available. Some internal labels in the calendar still use PackReady.
+
+## Design considerations
+
+The team prioritized ease of setup, clear navigation, optional AI, reusable templates and recognizable packed/unpacked states based on [user research](https://github.com/jacob-keith/packready/blob/main/docs/UserResearch.md). Preserve accessible labels and readable contrast in both themes. Test responsive layouts, empty states and permission errors on representative devices.
+
+**Source:** [Route registry](https://github.com/jacob-keith/packready/blob/62ebc76577b439448b1393ba348f88991a1b953c/lib/flutter_flow/nav/nav.dart) · [User story test cases](https://github.com/jacob-keith/packready/blob/main/docs/TESTCASES.md)
