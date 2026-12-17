@@ -47,7 +47,7 @@ Most application routes explicitly require authentication in `lib/flutter_flow/n
 | History | Browse saved trips, filter by activity and view totals | `HistoryPageWidget` |
 | Calendar | View activities and connected calendar information | `CalendarWidget` |
 | Reminders | Manage alerts and suggested reminders | `RemindersPageWidget` |
-| AI workspace | Submit natural-language planning requests | `PackReadyAiWidget`, `PackReadyAiConfirmationWidget` |
+| Stow AI | Submit natural-language planning requests | `PackReadyAiWidget`, `PackReadyAiConfirmationWidget` |
 | Connections | Manage connection tags, requests and shared content | `ConnectionsWidget` |
 | Profile and settings | Update profile, preferences and demo plan | `ProfileWidget`, `EditpageWidget`, `SettingsWidget`, `SubscriptionPlansWidget` |
 | Help | Browse topics and FAQs | `HelpPageWidget` and four topic-specific help widgets |
@@ -66,10 +66,10 @@ Acceptance evidence should include the saved list, item state and history entry,
 ## Golden path: AI-assisted planning
 
 1. Sign in, activate the appropriate demo Premium plan and enable AI Suggestions in Settings.
-2. Open the AI workspace and submit a specific prompt, such as a request to prepare for a camping trip.
+2. Open Stow AI and submit a specific prompt, such as a request to prepare for a camping trip.
 3. Review the generated plan or checklist draft and any relevant schedule information.
-4. Select Apply Changes to return to the AI workspace.
-5. Open the saved list or template separately and verify that it contains the reviewed items.
+4. Tap Apply Changes to save your changes and return to Stow AI. Your request will appear under Recent Requests.
+5. Go back to Home and open Activities or Templates to find your saved list or template.
 
 The AI flow depends on callable deployment, provider availability and entitlement state. Manual packing remains an alternative. Do not treat generated content as automatically correct.
 
