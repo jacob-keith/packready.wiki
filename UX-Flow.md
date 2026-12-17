@@ -90,9 +90,13 @@ The AI flow depends on callable deployment, provider availability and entitlemen
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/home.jpg" width="210" alt="Home"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/calendar.jpg" width="210" alt="Calendar"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/help-center.jpg" width="210" alt="Help Center"> |
 
-| Create packing list | Confirm AI plan |
-|---|---|
-| <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Create.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Create.png" width="210" alt="Create packing list"></a> | <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/ConfirmAiPlan.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/ConfirmAiPlan.png" width="210" alt="Confirm AI plan"></a> |
+| Create packing list | Stow AI | Confirm AI plan |
+|---|---|---|
+| <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Create.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Create.png" width="210" alt="Create packing list"></a> | <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/StowAi.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/StowAi.png" width="210" alt="Stow AI"></a> | <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/ConfirmAiPlan.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/ConfirmAiPlan.png" width="210" alt="Confirm AI plan"></a> |
+
+| Packing List | Reminders | Connections |
+|---|---|---|
+| <a href="https://raw.githubusercontent.com/wiki/jacob-keith/packready/PackingList.png"><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/PackingList.png" width="210" alt="Packing List"></a> | <a href="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/reminders.jpg"><img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/reminders.jpg" width="210" alt="Reminders"></a> | <a href="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/connections.jpg"><img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/connections.jpg" width="210" alt="Connections"></a> |
 
 You can view our original wireframes [here](https://designer.flutterflow.io/d/1b8e07fb-2492-4382-8280-f3180a29be28). Some internal labels in the calendar still use PackReady.
 
