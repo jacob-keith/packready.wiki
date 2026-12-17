@@ -96,6 +96,74 @@ The AI flow depends on callable deployment, provider availability and entitlemen
 
 You can view our original wireframes [here](https://designer.flutterflow.io/d/1b8e07fb-2492-4382-8280-f3180a29be28). Some internal labels in the calendar still use PackReady.
 
+<details>
+<summary>View all wireframes</summary>
+
+### Original wireframes
+
+#### Sign in and create an account
+
+| Login | Sign-up options | Create account |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/Login.jpg" width="210" alt="Login"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/SignUp.jpg" width="210" alt="Sign-up options"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/CreateAccount.jpg" width="210" alt="Create account"> |
+
+#### Set up and view a profile
+
+| Profile setup | Profile preview | Profile (alternate) |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/ProfileSetupInfo.jpg" width="210" alt="Profile setup"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/ProfilePreview.jpg" width="210" alt="Profile preview"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen1.jpg" width="210" alt="Profile (alternate)"> |
+
+#### Home and navigation
+
+| Selection menu | Home | Home dashboard |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/SelectionMenu.jpg" width="210" alt="Selection menu"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen5.jpg" width="210" alt="Home"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen6.jpg" width="210" alt="Home dashboard"> |
+
+#### Create a packing list
+
+| New list | Manual packing list | AI list generator |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen4.jpg" width="210" alt="New list"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen3.jpg" width="210" alt="Manual packing list"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/AiListGenerator.jpg" width="210" alt="AI list generator"> |
+
+#### Pack and set reminders
+
+| Activity template | Reminders |
+|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/ActivityTemplate.jpg" width="210" alt="Activity template"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/Reminders.jpg" width="210" alt="Reminders"> |
+
+#### Review past activity
+
+| Profile and dashboard | Packing history | Recent activity |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/UserProfileDashboard.jpg" width="210" alt="Profile and dashboard"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/PackingHistory.jpg" width="210" alt="Packing history"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/NewScreen2.jpg" width="210" alt="Recent activity"> |
+
+#### Settings and plans
+
+| Settings | Settings (redesign) | Subscription plans |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/Settings.jpg" width="210" alt="Settings"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/SettingsRedesigned.jpg" width="210" alt="Settings (redesign)"> | <img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Originals/SubscriptionPlans.jpg" width="210" alt="Subscription plans"> |
+
+### Additional Wireframes
+
+<table>
+  <tr><th>My Activities</th><th>Calendar</th><th>Connections</th></tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/MyActivities.jpg" width="210" alt="My Activities"></td>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/Calendar.jpg" width="210" alt="Calendar"></td>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/Connections.jpg" width="210" alt="Connections"></td>
+  </tr>
+  <tr><th>Confirm AI plan</th><th>Template Editor</th><th>Activity Editor</th></tr>
+  <tr>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/ConfirmAiPlan.jpg" width="210" alt="Confirm AI plan"></td>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/TemplateEditor.jpg" width="210" alt="Template Editor"></td>
+    <td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/ActivityEditor.jpg" width="210" alt="Activity Editor"></td>
+  </tr>
+  <tr><th>Checklist Run</th></tr>
+  <tr><td><img src="https://raw.githubusercontent.com/wiki/jacob-keith/packready/Wireframes/Additional/ChecklistRun.jpg" width="210" alt="Checklist Run"></td></tr>
+</table>
+
+</details>
+
 ## Design considerations
 
 The team prioritized ease of setup, clear navigation, optional AI, reusable templates and recognizable packed/unpacked states based on [user research](https://github.com/jacob-keith/packready/blob/main/docs/UserResearch.md). Preserve accessible labels and readable contrast in both themes. Test responsive layouts, empty states and permission errors on representative devices.
