@@ -24,7 +24,7 @@ flowchart TD
     HOME --> CAL[Calendar]
     HOME --> AI[Stow AI]
     AI --> CONFIRM[AI confirmation / review]
-    CONFIRM --> CHECK
+    CONFIRM -->|Apply Changes| AI
     HOME --> CONNECT[Connections]
     HOME --> SETTINGS[Profile and settings]
     SETTINGS --> PLANS[Demo subscription plans]
@@ -68,8 +68,8 @@ Acceptance evidence should include the saved list, item state and history entry,
 1. Sign in, activate the appropriate demo Premium plan and enable AI Suggestions in Settings.
 2. Open the AI workspace and submit a specific prompt, such as a request to prepare for a camping trip.
 3. Review the generated plan or checklist draft and any relevant schedule information.
-4. Apply or save the desired changes using the UI.
-5. Verify that the expected list or template exists and contains the reviewed items.
+4. Select Apply Changes to return to the AI workspace.
+5. Open the saved list or template separately and verify that it contains the reviewed items.
 
 The AI flow depends on callable deployment, provider availability and entitlement state. Manual packing remains an alternative. Do not treat generated content as automatically correct.
 
@@ -81,7 +81,7 @@ The AI flow depends on callable deployment, provider availability and entitlemen
 | Set a reminder | Open Reminders, choose New or a suggested activity, configure timing and verify the alert record |
 | Review history | Open History, select a category or saved trip, inspect packed state and totals |
 | Manage settings | Open Settings, adjust weather or AI preferences, leave and reopen to verify persistence |
-| Share supported content | Open Connections, choose a supported connection and content, complete sharing and verify recipient access |
+| Share supported content | Open Packing List, My Activities or Templates, select Share and choose a recipient. The recipient opens Connections to view the shared content. |
 | Find help | Open Settings → Help Center, select a topic or expand an FAQ |
 
 ## Screen references
