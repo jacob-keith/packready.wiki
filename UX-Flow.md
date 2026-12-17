@@ -90,7 +90,7 @@ The AI flow depends on callable deployment, provider availability and entitlemen
 |---|---|---|
 | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/home.jpg" width="210" alt="Home"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/calendar.jpg" width="210" alt="Calendar"> | <img src="https://raw.githubusercontent.com/jacob-keith/packready/62ebc76577b439448b1393ba348f88991a1b953c/docs/res/images/help-center.jpg" width="210" alt="Help Center"> |
 
-These are captured application screens, not verified original Figma wireframes. Link the team's original Figma design artifact here when its URL is available. Some internal labels in the calendar still use PackReady.
+You can view our original wireframes [here](https://designer.flutterflow.io/d/1b8e07fb-2492-4382-8280-f3180a29be28). Some internal labels in the calendar still use PackReady.
 
 ## Design considerations
 
