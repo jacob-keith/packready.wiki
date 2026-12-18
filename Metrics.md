@@ -12,7 +12,7 @@ Distinguish **implemented code**, **planned measurement**, and **collected resul
 
 | HEART dimension | Goal | Proposed metric and measurement |
 |---|---|---|
-| Happiness | Users find packing easier | NPS: % promoters (9–10) minus % detractors (0–6); review optional feedback separately |
+| Happiness | Users find packing easier | We measure NPS using the 0–10 recommendation question in our beta survey. The five-star rating collected within Stow measures user enjoyment separately. NPS: % promoters (9–10) minus % detractors (0–6); review optional feedback separately |
 | Engagement | Users actively use packing features | Daily active users; average lists created per active user; items packed per visit; template CTR = selections / impressions |
 | Adoption | New users reach their first useful outcome | First-list adoption = new users creating a first list / registered users in the same cohort; inspect onboarding funnel |
 | Retention | Users return for future activities | D1, D7 and D30 retention = returning members of signup cohort / eligible cohort size |
@@ -25,14 +25,16 @@ Define the reporting interval, eligible cohort, event deduplication and denomina
 | Event or flag | Evidence in inspected source | Meaning |
 |---|---|---|
 | `screen_view` | Profile setup widget logs screen name | Screen visit |
-| `Completed_onboarding` | Profile setup widget logs completion | Actual source spelling differs from planned `onboarding_complete` |
-| Auth event with `method` | `analytics.dart` differentiates signup from login using account metadata | Authentication instrumentation |
+| `Completed_onboarding` | Saving the profile logs `gender` and `reminders`. Skip for now bypasses this event. | Actual source spelling differs from planned `onboarding_complete` |
+| `sign_up` / `login` | `analytics.dart` compares account creation and last sign-in times. | Matching times mean `sign_up`. Otherwise the event is `login`. Both include `method`. |
+| `nps` | The in-app prompt sends a five-star enjoyment rating in `rating`. | Separate from survey NPS and the proposed `nps_submitted` event. |
 | `first_item_packed` | `begin_packing_visit.dart` logs first new packed item in a visit | Parameters: `seconds_to_first_check`, `total_items`, `group_by_category` |
 | `items_packed_per_visit` | Same action logs on route completion when grouping state is known | Parameters: `items_packed`, `total_items`, `group_by_category` |
+| `completed_list` | Tapping Done on Packing List or Checklist Run logs this event when every item on a nonempty list is packed. | Tapping Done again can count the same list twice. The event has no list ID. |
 | `group_by_category` | Remote Config read in packing visit logic | Grouping applies when enabled and list has at least ten items |
 | `color_change` | Remote Config read in profile setup widget | Evidence of configuration-controlled appearance |
 
-The documentation originally describes first-item measurement as not wired up. The December 16 source contains the instrumentation above, so that statement needs revision. Verify event receipt in GA4 DebugView and reconcile event names/casing with the reporting plan before using them in funnels.
+The app measures time from opening the packing list to the first check of each visit. Unchecking and rechecking an item adds another check. When the screen closes and the grouping setting is known, the app reports the count even if it is zero. Visits with no checks have no first-item time. Verify event receipt in GA4 DebugView and reconcile event names/casing with the reporting plan before using them in funnels.
 
 ## Planned events and reporting
 
@@ -40,11 +42,13 @@ The metrics specification proposes the following additional analytics events or 
 
 | Purpose | Planned events |
 |---|---|
-| Onboarding and adoption | `sign_up`, `onboarding_complete`, `first_checklist_created` |
+| Onboarding and adoption | `onboarding_complete`, `first_checklist_created` |
 | Checklist creation funnel | `checklist_started`, `checklist_step_viewed`, `checklist_created`, `checklist_abandoned` |
 | Template engagement | `template_impression`, `template_selected` |
 | Satisfaction | `nps_submitted` |
 | Retention | `session_start` and signup cohort properties |
+
+Use GA4 to count daily active users and check which users in each signup cohort return for a session on days 1, 7 and 30. For lists per active user, divide the number of lists created in Firestore by the number of active users in GA4 for the same period. Estimate adoption by finding the share of new accounts with a saved list. Deleted lists can lower that estimate. Use each list's `completed` field for its current packing status.
 
 Use Firebase/GA4 custom definitions for relevant custom parameters. Do not publish names, emails, precise locations or free-text packing contents to analytics. Optional demographic analytics require appropriate disclosure/consent and should not be assumed enabled merely because the planning document mentions them.
 
