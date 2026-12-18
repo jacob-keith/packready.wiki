@@ -17,11 +17,21 @@
 
 The inspected Firebase client configuration points to `packready-df249`. This documentation intentionally omits keys, account credentials and private service information. Deployment state is not established by the source alone.
 
+See [Metrics](Metrics) for how we collect data and evaluate our proposed A/B tests.
+
+Stow uses Firebase Remote Config to change certain features without requiring an app update. All three parameters default to `false`, and the app checks for updated values at startup with a one-hour minimum fetch interval. In our proposed A/B tests, Firebase would assign some users to the `true` group and compare their Analytics events with those of the `false` control group.
+
+`group_by_category` groups packing lists containing at least 10 items into collapsible categories. Keep grouping enabled if users begin packing sooner and check more items per visit. Otherwise, return to the original layout.
+
+`color_change` changes the color of the Login, Sign Up, Submit, Skip for now and Save Changes buttons. Keep the alternate color enabled if sign-up and profile setup completion improve. Otherwise, set it back to `false`.
+
+`show_bottom_nav` is currently defined as `false` but isn't connected to the navigation system. Keep it `false` until navigation switching is implemented in code.
+
 ## Authentication and authorization
 
-Firebase Authentication supplies the current user UID. User-owned document paths use that UID; navigation guards improve the UI experience but do not enforce database authorization. Firestore and Storage security rules protect direct client operations. Callable functions using the Admin SDK bypass client rules and therefore must perform their own authorization, input validation and ownership checks.
+Stow supports email and password or Google sign-in. Firebase Authentication supplies the current user UID. User-owned document paths use that UID; navigation guards improve the UI experience but do not enforce database authorization. Firestore and Storage security rules protect direct client operations. Callable functions using the Admin SDK bypass client rules and therefore must perform their own authorization, input validation and ownership checks.
 
-AI functions verify authentication, an active demo plan (`monthly` or `yearly` with a future `subscriptionExpiresAt`) and `aiSuggestionsEnabled == true`. Connection and entitlement functions implement operation-specific validation. Because user documents currently allow broad owner writes in the supplied live rules, entitlement fields are not independently protected against direct client modification. Demo plan controls are not suitable as the only protection for a paid commercial service.
+Stow checks for an active demo plan (`monthly` or `yearly` with a future `subscriptionExpiresAt`) and `aiSuggestionsEnabled == true` before sending an AI request, and the AI Cloud Functions verify Firebase Authentication. Connection and entitlement functions implement operation-specific validation. Because user documents currently allow broad owner writes in the supplied live rules, entitlement fields are not independently protected against direct client modification. Demo plan controls are not suitable as the only protection for a paid commercial service.
 
 ## Cloud Functions organization
 
