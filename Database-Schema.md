@@ -62,7 +62,14 @@ Arrows indicate logical ownership or association, not SQL foreign keys. Not ever
 | `subscriptionPlan` | String | Demo plan: `free`, `monthly` or `yearly` |
 | `subscriptionStartedAt`, `subscriptionExpiresAt` | Timestamp | Demo plan validity period |
 | `aiSuggestionsEnabled` | Boolean | AI opt-in setting |
+| `aiTutorialSeen` | Boolean | Whether the AI tutorial has been shown |
+| `aiTurnHistoryRecords` | Map | AI request IDs mapped to Blobs of gzipped JSON for saved changes and Undo |
+| `aiTurnHistory` | Blob | Older AI history stored as one gzipped JSON array |
 | `calendarSections` | Map | Calendar provider/source configuration maintained by custom code |
+
+Each `calendarSections` key is stored as `provider:id`. Each section contains `id`, `provider`, `name` and `color` as strings and `enabled` as a boolean. Cached sections can also contain `events` as compressed JSON stored in a Blob, `syncVersion` as an integer and `syncedAt`, `syncStart` and `syncEnd` as timestamps.
+
+`appleCalendarSectionsImported` is a boolean that tracks whether Apple Calendar sections have been migrated.
 
 Missing optional fields may resolve to defaults in the generated Dart model. Avoid treating model getter defaults as proof that a field exists in Firestore. Do not expose real personal data in documentation or test examples.
 
@@ -75,6 +82,11 @@ Missing optional fields may resolve to defaults in the generated Dart model. Avo
 | `tripName`, `activity` | String | List title and activity category |
 | `createdTime`, `leaveDate`, `reminderTime` | Timestamp | Creation, departure and alert time |
 | `completed`, `recurring` | Boolean | Packing completion and recurrence |
+| `repeatSeriesId` | String | Shared series ID |
+| `repeatOriginalDate` | String | Original occurrence date (YYYY-MM-DD) |
+| `repeatRule` | Map | Schedule and exceptions for a recurring activity |
+| `originEventKey` | String | Original calendar event key when an occurrence or part of a series is split off |
+| `originCalendarSource` | String | Original calendar provider when an occurrence or part of a series is split off |
 | `items` | Array of PackItem maps | Checklist contents |
 | `reminderNote` | String | Reminder description |
 | `location` | String | Optional destination stored by custom code |
@@ -86,7 +98,13 @@ Missing optional fields may resolve to defaults in the generated Dart model. Avo
 | `reminderLeadMinutes` | Integer | Optional reminder lead interval |
 | `reminderQueuedMs` | Array of integers | Queued reminder timestamps in milliseconds |
 
-The first nine generated model fields are defined in `packing_lists_record.dart`; the additional calendar/reminder fields above are written by `save_packing_list.dart` or associated reminder actions. Additional implementation-specific fields may exist.
+`packing_lists_record.dart` defines nine fields. Custom actions also save optional location, calendar, recurrence and reminder fields.
+
+Stow saves a separate packing list for each included date in a recurring activity. These lists share a `repeatSeriesId` without requiring a separate parent document.
+
+The `repeatRule` map can contain `weekdays` (integer array, Monday = 1), `startDate` and `endDate` (inclusive date strings), `startTime` and `endTime` (local HH:mm strings), `excludeHolidays` (boolean), `excludedDates` (array of date strings) and `dayExceptions` (array of maps containing a date or weekday and lists of items to add or remove).
+
+For linked calendars, `calendarPackingMinute` stores the number of minutes after midnight. `calendarFrom` and `calendarUntil` are date strings marking the inclusive start and exclusive end. `calendarSkipFrom` maps weekdays to stop dates, while `calendarExcludedDates` identifies individual dates to skip. When an occurrence is separated from a series, `calendarParentId` can reference the original packing list's document ID under the same user.
 
 ### Embedded PackItem
 
@@ -147,11 +165,28 @@ Templates are distinct from dated packing lists. The `demoEntitlements` function
 | `subscriptions` | `uid`, `billingPlan`, `playProductId` (strings); `premiumUntil` (timestamp); `billingCanceled` (boolean) |
 | `demo_entitlement_locks` | `freeRecipient` (string) and/or `lastTemplateAt` (timestamp), written by server-side logic |
 
+The lowercase connection tag is the handle document ID. Its `uid` identifies the user. A connection request uses `requesterId~recipientId` as its document ID and stores both user IDs in `members`. A shared item's `connectionId` identifies the accepted connection. When a user imports a shared item, Stow copies its contents into their templates or packing lists and marks the share as added.
+
 The generated `subscriptions` model does not establish a live billing integration. The demonstration entitlement checks read `subscriptionPlan`, `subscriptionExpiresAt` and `aiSuggestionsEnabled` from the user document instead.
+
+## 5. Calendar feeds and notifications
+
+| Path | Fields and types |
+|---|---|
+| `packReadyCalendarFeedSecrets/{uid}/feeds/{feedId}` | `link`, `name`, `color` (strings). The feed ID matches the Apple source ID in the user's calendar sections. Keep the feed link private. |
+| `users/{uid}/fcm_tokens/{tokenId}` | `fcm_token`, `device_type` (strings), `created_at` (server timestamp). A user can register multiple devices. |
+| `ff_push_notifications/{id}` | Common notification fields below. Without explicit recipients, the function filters tokens by `target_audience` (string, `All` or a device type). It can split the query using `batch_index` and `num_batches` (integers). |
+| `ff_user_push_notifications/{id}` | Common notification fields plus `sender` (reference to a user document) and `timestamp` (creation timestamp). The function skips entries without `user_refs`. |
+
+Both notification queues use `notification_title` and `notification_text` (strings). Optional string fields include `notification_image_url`, `notification_sound`, `initial_page_name`, `parameter_data` (JSON text) and `user_refs` (comma-separated user document paths). The function looks up the notification tokens associated with each recipient. A `scheduled_time` timestamp allows notifications to be sent later.
+
+Packing reminders store the packing list path as `listRef` in `parameter_data` and the scheduled time in the list's `reminderQueuedMs` array. The function processes entries with a missing or empty `status` or a status of `started`. It updates `status` to `succeeded` and records `num_sent` (integer) or sets it to `failed` with an optional `error` message (string).
 
 ## JSON Schema representation
 
 The following Draft 2020-12 schema documents the core packing list shape as JSON (timestamps represented as date-time strings). It is a developer-facing schema, not the Firestore security policy, and is intentionally permissive for optional or future metadata. Actual database documents should use Firestore native timestamps and types. The example schema does not claim to be a deployed validator.
+
+In JSON, document references use path strings and Blobs use base64 strings. Maps become objects and lists become arrays. Milliseconds stay integers.
 
 ```json
 {
@@ -168,6 +203,27 @@ The following Draft 2020-12 schema documents the core packing list shape as JSON
     "reminderTime": {"type": "string", "format": "date-time"},
     "reminderNote": {"type": "string"},
     "location": {"type": "string"},
+    "endTime": {"type": "string", "format": "date-time"},
+    "calendarEventKey": {"type": "string"},
+    "calendarId": {"type": "string"},
+    "calendarEventId": {"type": "string"},
+    "calendarEventTitle": {"type": "string"},
+    "calendarSource": {"type": "string"},
+    "calendarParentId": {"type": "string"},
+    "calendarAllDay": {"type": "boolean"},
+    "reminderLeadMinutes": {"type": "integer"},
+    "calendarPackingMinute": {"type": "integer"},
+    "calendarExcludedDates": {"type": "array", "items": {"type": "string"}},
+    "calendarFrom": {"type": "string", "format": "date"},
+    "calendarUntil": {"type": "string", "format": "date"},
+    "calendarWeekdays": {"type": "array", "items": {"type": "integer"}},
+    "calendarSkipFrom": {"type": "object", "additionalProperties": {"type": "string", "format": "date"}},
+    "reminderQueuedMs": {"type": "array", "items": {"type": "integer"}},
+    "repeatSeriesId": {"type": "string"},
+    "repeatOriginalDate": {"type": "string", "format": "date"},
+    "repeatRule": {"type": "object"},
+    "originEventKey": {"type": "string"},
+    "originCalendarSource": {"type": "string"},
     "items": {
       "type": "array",
       "items": {"$ref": "#/$defs/packItem"}
@@ -186,6 +242,199 @@ The following Draft 2020-12 schema documents the core packing list shape as JSON
   }
 }
 ```
+
+<details>
+<summary>View additional collection JSON Schemas</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "user": {
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string"},
+        "email": {"type": "string"},
+        "display_name": {"type": "string"},
+        "photo_url": {"type": "string"},
+        "phone_number": {"type": "string"},
+        "gender": {"type": "string"},
+        "home_city": {"type": "string"},
+        "date_of_birth": {"type": "string"},
+        "defaultReminder": {"type": "string"},
+        "profileLevel": {"type": "string"},
+        "userProfileTrip": {"type": "string"},
+        "connectionHandle": {"type": "string"},
+        "connectionTag": {"type": "string"},
+        "subscriptionPlan": {"type": "string"},
+        "activities": {"type": "array", "items": {"type": "string"}},
+        "profilePercentage": {"type": "integer"},
+        "logincount": {"type": "integer"},
+        "profileCompleted": {"type": "boolean"},
+        "rated": {"type": "boolean"},
+        "dailyReminderEnabled": {"type": "boolean"},
+        "aiSuggestionsEnabled": {"type": "boolean"},
+        "aiTutorialSeen": {"type": "boolean"},
+        "aiTurnHistoryRecords": {"type": "object", "additionalProperties": {"type": "string", "contentEncoding": "base64"}},
+        "aiTurnHistory": {"type": "string", "contentEncoding": "base64"},
+        "appleCalendarSectionsImported": {"type": "boolean"},
+        "created_time": {"type": "string", "format": "date-time"},
+        "subscriptionStartedAt": {"type": "string", "format": "date-time"},
+        "subscriptionExpiresAt": {"type": "string", "format": "date-time"},
+        "calendarSections": {"type": "object", "additionalProperties": {"$ref": "#/$defs/calendarSection"}}
+      }
+    },
+    "calendarSource": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "provider": {"type": "string"},
+        "name": {"type": "string"},
+        "color": {"type": "string"},
+        "enabled": {"type": "boolean"}
+      }
+    },
+    "calendarSection": {
+      "allOf": [
+        {"$ref": "#/$defs/calendarSource"},
+        {
+          "type": "object",
+          "properties": {
+            "syncVersion": {"type": "integer"},
+            "syncedAt": {"type": "string", "format": "date-time"},
+            "syncStart": {"type": "string", "format": "date-time"},
+            "syncEnd": {"type": "string", "format": "date-time"},
+            "events": {"type": "string", "contentEncoding": "base64"}
+          }
+        }
+      ]
+    },
+    "checklistTemplate": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "activity": {"type": "string"},
+        "starterName": {"type": "string"},
+        "createdTime": {"type": "string", "format": "date-time"},
+        "updatedTime": {"type": "string", "format": "date-time"},
+        "finished": {"type": "boolean"},
+        "items": {"type": "array", "items": {"$ref": "#/$defs/packItem"}}
+      }
+    },
+    "connectionHandle": {"type": "object", "properties": {"uid": {"type": "string"}, "handle": {"type": "string"}}},
+    "connection": {
+      "type": "object",
+      "properties": {
+        "requesterId": {"type": "string"},
+        "recipientId": {"type": "string"},
+        "requesterHandle": {"type": "string"},
+        "recipientHandle": {"type": "string"},
+        "status": {"type": "string"},
+        "members": {"type": "array", "items": {"type": "string"}},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "sharedItem": {
+      "type": "object",
+      "properties": {
+        "senderId": {"type": "string"},
+        "recipientId": {"type": "string"},
+        "connectionId": {"type": "string"},
+        "kind": {"type": "string"},
+        "added": {"type": "boolean"},
+        "createdAt": {"type": "string", "format": "date-time"},
+        "addedAt": {"type": "string", "format": "date-time"},
+        "snapshot": {
+          "type": "object",
+          "properties": {
+            "name": {"type": "string"},
+            "activity": {"type": "string"},
+            "items": {"type": "array", "items": {"$ref": "#/$defs/packItem"}}
+          }
+        }
+      }
+    },
+    "subscription": {
+      "type": "object",
+      "properties": {
+        "uid": {"type": "string"},
+        "billingPlan": {"type": "string"},
+        "playProductId": {"type": "string"},
+        "premiumUntil": {"type": "string", "format": "date-time"},
+        "billingCanceled": {"type": "boolean"}
+      }
+    },
+    "demoEntitlementLock": {
+      "type": "object",
+      "properties": {
+        "freeRecipient": {"type": "string"},
+        "lastTemplateAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "appleFeed": {
+      "type": "object",
+      "properties": {"link": {"type": "string"}, "name": {"type": "string"}, "color": {"type": "string"}}
+    },
+    "fcmToken": {
+      "type": "object",
+      "properties": {
+        "fcm_token": {"type": "string"},
+        "device_type": {"type": "string"},
+        "created_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "notification": {
+      "type": "object",
+      "properties": {
+        "notification_title": {"type": "string"},
+        "notification_text": {"type": "string"},
+        "notification_image_url": {"type": "string"},
+        "notification_sound": {"type": "string"},
+        "initial_page_name": {"type": "string"},
+        "parameter_data": {"type": "string"},
+        "user_refs": {"type": "string"},
+        "status": {"type": "string"},
+        "error": {"type": "string"},
+        "scheduled_time": {"type": "string", "format": "date-time"},
+        "num_sent": {"type": "integer"}
+      }
+    },
+    "ff_push_notifications": {
+      "allOf": [
+        {"$ref": "#/$defs/notification"},
+        {
+          "type": "object",
+          "properties": {
+            "target_audience": {"type": "string"},
+            "batch_index": {"type": "integer"},
+            "num_batches": {"type": "integer"}
+          }
+        }
+      ]
+    },
+    "ff_user_push_notifications": {
+      "allOf": [
+        {"$ref": "#/$defs/notification"},
+        {
+          "type": "object",
+          "properties": {"sender": {"type": "string"}, "timestamp": {"type": "string", "format": "date-time"}}
+        }
+      ]
+    },
+    "packItem": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "detail": {"type": "string"},
+        "packed": {"type": "boolean"},
+        "category": {"type": "string"}
+      }
+    }
+  }
+}
+```
+
+</details>
 
 ## Queries, indexes and integrity
 
