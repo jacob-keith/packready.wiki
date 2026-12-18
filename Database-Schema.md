@@ -21,6 +21,9 @@ flowchart TD
     SUB[subscriptions] --> U
     LOCK[demo_entitlement_locks] --> U
     FEED[packReadyCalendarFeedSecrets / uid / feeds] --> U
+    Q[ff_push_notifications / id] --> TOK
+    UQ[ff_user_push_notifications / id] --> TOK
+    UQ -->|sender| U
 ```
 
 Arrows indicate logical ownership or association, not SQL foreign keys. Not every listed collection is readable by the client under the currently supplied production rules. See [Backend Services](Backend-Services).
